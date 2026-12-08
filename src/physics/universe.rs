@@ -13,15 +13,15 @@ impl Universe {
     }
   }
 
-  // pub fn new_default() -> Self {
-  //   Self::new(1.0)
-  // }
+  pub fn new_default() -> Self {
+    Self::new(1.0)
+  }
 
   pub fn add_body(&mut self, body: Body) {
     self.bodies.push(body);
   }
 
-  pub fn gravitational_force(&self, body1: &Body, body2: &Body) -> Vec2 {
+  fn gravitational_force(&self, body1: &Body, body2: &Body) -> Vec2 {
     let direction = body2.position - body1.position;
     let distance_sq = direction.magnitude_squared();
     let softening = 0.01;
@@ -32,11 +32,11 @@ impl Universe {
 
     let force_magnitude = self.gravitational_constant * body1.mass * body2.mass / distance_sq_softened;
 
-    let distance = distance_sq_softened.sqrt();
+    let distance = distance_sq.sqrt();
     direction * (force_magnitude / distance)
   }
 
-  pub fn step(&mut self, step: f64) {
+  pub fn step(&mut self, step: f64, record_positions: bool) {
     let dt = step;
 
     for body in self.bodies.iter_mut() {
@@ -62,18 +62,16 @@ impl Universe {
     }
 
     for body in self.bodies.iter_mut() {
-      body.update(dt);
+      body.update(dt, record_positions);
     }
   }
 
-  #[allow(dead_code)]
   pub fn kinetic_energy(&self) -> f64 {
     self.bodies.iter()
       .map(|b| 0.5 * b.mass * b.velocity.magnitude_squared())
       .sum()
   }
 
-  #[allow(dead_code)]
   pub fn potential_energy(&self) -> f64 {
     let mut total = 0.0;
     let body_count = self.bodies.len();
@@ -91,7 +89,6 @@ impl Universe {
     total
   }
 
-  #[allow(dead_code)]
   pub fn total_energy(&self) -> f64 {
     self.kinetic_energy() + self.potential_energy()
   }

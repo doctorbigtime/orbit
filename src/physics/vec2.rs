@@ -23,7 +23,6 @@ impl Vec2 {
         self.magnitude_squared().sqrt()
     }
 
-    #[allow(dead_code)]
     pub fn normalized(self) -> Self {
         let mag = self.magnitude();
         if mag > 0.0 {
