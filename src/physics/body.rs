@@ -9,23 +9,21 @@ pub struct Color {
 }
 
 impl Color {
-    #[allow(dead_code)]
+    pub fn new(r: u8, g: u8, b: u8) -> Self {
+        Color { r, g, b }
+    }
     pub fn yellow() -> Self {
         Color { r: 255, g: 255, b: 0 }
     }
-    #[allow(dead_code)]
     pub fn blue() -> Self {
         Color { r: 0, g: 0, b: 255 }
     }
-    #[allow(dead_code)]
     pub fn red() -> Self {
         Color { r: 255, g: 0, b: 0 }
     }
-    #[allow(dead_code)]
     pub fn green() -> Self {
         Color { r: 0, g: 255, b: 0 }
     }
-    #[allow(dead_code)]
     pub fn white() -> Self {
         Color { r: 255, g: 255, b: 255 }
     }
@@ -85,12 +83,17 @@ impl Body {
       self.acceleration = Vec2::zero();
   }
 
-  pub fn update(&mut self, dt: f64) {
-      self.velocity += self.acceleration * dt;
-      self.position += self.velocity * dt;
+  pub fn update(&mut self, dt: f64, record_trail: bool) {
+      self.velocity = self.velocity + self.acceleration * dt;
+      self.position = self.position + self.velocity * dt;
+
+      // add current position to trail
+      if record_trail {
+          self.record_trail_point();
+      }
   }
 
-  pub fn record_trail_point(&mut self) {
+  fn record_trail_point(&mut self) {
       self.trail.push_back(self.position);
       // keep trail at max length
       if self.trail.len() > self.trail_length {

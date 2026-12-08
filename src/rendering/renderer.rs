@@ -1,3 +1,4 @@
+use rand::{rngs::StdRng, Rng, SeedableRng};
 use sdl2::render::Canvas;
 use sdl2::video::Window;
 use sdl2::pixels::Color as SdlColor;
@@ -10,17 +11,38 @@ pub struct Renderer {
     pub camera_offset: Vec2,
     width: u32,
     height: u32,
+    starfield: [(SdlColor, Vec<Point>); 3],
     pub show_trails: bool,
 }
 
 impl Renderer {
   pub fn new(canvas: Canvas<Window>, scale: f64, width: u32, height: u32) -> Self {
+      let mut rng = StdRng::seed_from_u64(42);
+      let starfield = [
+          (SdlColor::RGB(58, 64, 76), 100, 1),
+          (SdlColor::RGB(100, 110, 128), 45, 1),
+          (SdlColor::RGB(132, 144, 166), 12, 2),
+      ].map(|(color, count, size)| {
+          let mut points = Vec::new();
+          for _ in 0..count {
+              let x = rng.gen_range(0..width) as i32;
+              let y = rng.gen_range(0..height) as i32;
+              for dy in 0..size {
+                  for dx in 0..size {
+                      points.push(Point::new(x + dx, y + dy));
+                  }
+              }
+          }
+          (color, points)
+      });
+
       Self {
           canvas,
           scale,
           camera_offset: Vec2::zero(),
           width,
           height,
+          starfield,
           show_trails: false,
       }
   }
@@ -47,6 +69,13 @@ impl Renderer {
 
   pub fn render(&mut self, universe: &Universe) {
     self.clear();
+
+    for (color, points) in &self.starfield {
+      self.canvas.set_draw_color(*color);
+      if let Err(e) = self.canvas.draw_points(points.as_slice()) {
+        eprintln!("Error drawing starfield: {}", e);
+      }
+    }
 
     // draw trails first so they appear behind bodies
     if self.show_trails {
